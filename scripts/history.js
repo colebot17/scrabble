@@ -87,8 +87,14 @@ function updateMoveHistory(draftWords) {
                     tempHighlight({ start: word.pos.start, end: word.pos.end });
                 }, 200);
             });
+
+            moveEl.addEventListener("pointermove", e => {
+                const bb = moveEl.getBoundingClientRect();
+                moveEl.style.setProperty("--mouse-x", `${e.clientX - bb.x}px`);
+                moveEl.style.setProperty("--mouse-y", `${e.clientY - bb.y}px`);
+            });
         } else {
-            moveEl.style.cursor = "default";
+            moveEl.classList.add("skipped");
         }
 
         const moveTitle = document.createElement('span');

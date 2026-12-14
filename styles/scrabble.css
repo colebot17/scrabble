@@ -658,6 +658,14 @@ body.scrabble {
 	padding: 20px;
 	background-color: var(--background-2);
 	border-radius: 10px;
+	--mouse-x: 50%;
+	--mouse-y: 50%;
+}
+.moveHistoryMove:not(.skipped):hover {
+	background: radial-gradient(circle at var(--mouse-x) var(--mouse-y), var(--background-3) 0, var(--background-2) 100%);
+}
+.moveHistoryMove.skipped {
+	cursor: default;
 }
 .moveHistoryMove.moveHistoryDraft {
 	border: 4px dashed var(--selection-color);
