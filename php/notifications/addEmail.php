@@ -4,6 +4,7 @@
 $user = $_POST['user'];
 $pwd = $_POST['pwd'];
 $address = $_POST['address'];
+$mid = $_POST['methodId'];
 
 require_once(__DIR__ . "/../util/getConn.php");
 $conn = getConn();
@@ -18,12 +19,17 @@ $query = mysqli_query($conn, $sql);
 $row = mysqli_fetch_assoc($query);
 $methods = json_decode($row['notificationMethods'], true);
 
-// make sure there isn't already a method with this email (and make sure it's enabled if there is)
+// make sure there isn't already a method with this email (and update it if there is)
 $exists = false;
 for ($i = 0; $i < count($methods); $i++) {
-    if ($methods[$i]["type"] === "email" && $methods[$i]["address"] === $address) {
+    $isEmail = $methods[$i]["type"] === "email";
+    $matchingAddresses = $methods[$i]["address"] === $address;
+    $matchingMids = $methods[$i]["methodId"] === $mid;
+    if ($isEmail && ($matchingAddresses || $matchingMids)) {
         $exists = true;
         $methods[$i]["enabled"] = true;
+        $methods[$i]["address"] = $address;
+        $methods[$i]["methodId"] = $mid;
     }
 }
 
@@ -31,7 +37,8 @@ if (!$exists) {
     $methods[] = Array(
         "type" => "email",
         "enabled" => true,
-        "address" => $address
+        "address" => $address,
+        "methodId" => $mid
     );
 }
 

@@ -7,66 +7,122 @@ function manageNotifications() {
 }
 
 function displayNotificationMethods() {
-    const container = document.getElementById('notificationMethodsList');
+    const container = document.getElementById("notificationMethodsList");
     container.innerHTML = "";
 
     for (let i = 0; i < account.notificationMethods.length; i++) {
         const met = account.notificationMethods[i];
 
-        let content = '';
+        const methodEl = document.createElement("div");
+        methodEl.className = "friendListItem notificationMethod";
+        
+        const methodInfo = document.createElement("div");
+        methodInfo.className = "method-info";
+
+        const methodTitle = document.createElement("span");
+        methodTitle.className = "method-title";
+
+        methodInfo.appendChild(methodTitle);
+
+        methodEl.appendChild(methodInfo);
+
+        if (met.methodId) {
+            const removeMethodButton = document.createElement("button");
+            removeMethodButton.className = "iconButton";
+            removeMethodButton.addEventListener("click", () => removeNotificationMethod(met.methodId));
+            removeMethodButton.innerHTML = /* html */ `<span class="material-symbols-rounded">remove</span>`;
+            methodEl.appendChild(removeMethodButton);
+        }
 
         switch (met.type) {
-            case "email":
-                content = /* html */ `
-                    <div class="friendListItem notificationMethod">
-                        <div class="flex col alignFlexStart noGap">
-                            <span>${met.address}</span>
-                            ${met.enabled ? `` : /* html */ `<span class="finePrint" style="color:red">Disabled</span>`}
-                        </div>
-                        <button class="iconButton" onclick="removeNotificationMethod(${i})"><span class="material-symbols-rounded">remove</span></button>
-                    </div>
-                `;
+            case "email": 
+                methodTitle.innerHTML = met.address;
+                if (!met.enabled) {
+                    const disabledChip = document.createElement("span");
+                    disabledChip.className = "chip disabled-label finePrint";
+                    disabledChip.innerHTML = "Unsubscribed";
+                    methodInfo.appendChild(disabledChip);
+                }
                 break;
-
-            case "sms":
-                content = /* html */ `
-                    <div class="friendListItem notificationMethod">
-                        <div class="flex col alignFlexStart noGap">
-                            <span>(${met.number.slice(0, 3)}) ${met.number.slice(3, 6)}&ndash;${met.number.slice(6, 10)}</span>
-                            <span>
-                                <span class="finePrint">${met.carrier}</span>
-                                ${met.enabled ? `` : /* html */ `<span class="finePrint" style="color:red"> - Disabled</span>`}
-                            </span>
-                        </div>
-                        <button class="iconButton" onclick="removeNotificationMethod(${i})"><span class="material-symbols-rounded">remove</span></button>
-                    </div>
-                `;
-                break;
-
             case "push":
-                content = /* html */ `
-                    <div class="friendListItem notificationMethod">
-                        <div class="flex col alignFlexStart noGap">
-                            <span>Push Notifications</span>
-                            <span style="text-align:start">
-                                <span class="finePrint">${met.userAgent}</span>
-                                ${met.enabled ? `` : /* html */ `<span class="finePrint" style="color:red"> - Disabled</span>`}
-                            </span>
-                            ${met.userAgent === navigator.userAgent ? /* html */ `
-                                <span class="finePrint" style="color:darkblue">This Browser</span>
-                            ` : ``}
-                        </div>
-                        <button class="iconButton" onclick="removeNotificationMethod(${i})"><span class="material-symbols-rounded">remove</span></button>
-                    </div>
-                `;
+                methodTitle.innerHTML = "Push Notifications";
+
+                const otherBrowserPrint = document.createElement("span");
+                otherBrowserPrint.className = "finePrint";
+                otherBrowserPrint.innerHTML = met.userAgent;
+                methodInfo.appendChild(otherBrowserPrint);
+
+                const chipRow = document.createElement("div");
+                chipRow.className = "emptyHidden flex wrap flexStart";
+                methodInfo.appendChild(chipRow);
+
+                let expiredChip;
+                if (!met.enabled) {
+                    expiredChip = document.createElement("span");
+                    expiredChip.className = "chip disabled-label finePrint";
+                    expiredChip.innerHTML = "Expired";
+                    chipRow.appendChild(expiredChip);
+                }
+
+                function addThisBrowserChip() {
+                    otherBrowserPrint.remove();
+
+                    const thisBrowserChip = document.createElement("span");
+                    thisBrowserChip.className = "chip this-browser finePrint";
+                    thisBrowserChip.innerHTML = "This Browser";
+                    chipRow.prepend(thisBrowserChip);
+
+                    if (Notification?.permission !== "granted") {
+                        const permissionChip = document.createElement("span");
+                        permissionChip.className = "chip finePrint";
+
+                        if (Notification?.permission === "default") {
+                            permissionChip.classList.add("permission-needed");
+                            permissionChip.innerHTML = "Permission Needed";
+                            permissionChip.addEventListener("click", () => attemptAddPushMethod());
+                        } else {
+                            permissionChip.classList.add("permission-blocked");
+                            permissionChip.innerHTML = "Permission Blocked";
+                        }
+
+                        chipRow.appendChild(permissionChip);
+                        expiredChip.remove();
+                    }
+                }
                 
+                if (met.deviceId && localStorage.getItem("did")) {
+                    if (localStorage.getItem("did") === met.deviceId) {
+                        addThisBrowserChip();
+                    }
+                } else {
+                    getExistingPushSubscription().then(sub => {
+                        if (sub?.endpoint && sub.endpoint === met.subscription.endpoint) {
+                            addThisBrowserChip();
+                            if (met.deviceId) localStorage.setItem("did", met.deviceId);
+                        }
+                    });
+                }
+
                 break;
-            
             default:
                 break;
         }
 
-        container.innerHTML += content;
+        if (met.loading) {
+            const spinner = document.createElement("span");
+            spinner.className = "material-symbols-rounded smallIcon spins";
+            spinner.innerHTML = "progress_activity";
+            methodTitle.appendChild(spinner);
+        }
+        if (met.error) {
+            const error = document.createElement("span");
+            error.className = "chip error-label finePrint";
+            error.style.color = "red";
+            error.innerHTML = "Sync Error";
+            methodTitle.appendChild(error);
+        }
+
+        container.appendChild(methodEl);
     }
 
     if (account.notificationMethods.length === 0) {
@@ -102,91 +158,43 @@ async function addEmailNotificationMethod() {
 
     addEmailButton.disabled = true;
 
-    const res = await request('notifications/addEmail.php', {
-        user: account.id,
-        pwd: account.pwd,
-        address: email
-    });
+    try {
+        const mid = crypto.randomUUID();
+        const res = await request('notifications/addEmail.php', {
+            user: account.id,
+            pwd: account.pwd,
+            address: email,
+            methodId: mid
+        });
 
-    addEmailButton.disabled = true;
-    emailBox.value = "";
+        if (res.errorLevel) throw new Error(res.message);
 
-    if (res.errorLevel) {
-        textModal("Error", res.message);
-        return;
+        account.notificationMethods.push({
+            type: "email",
+            enabled: true,
+            address: email,
+            methodId: mid
+        });
+        displayNotificationMethods();
+
+        toast("Email Added", "Check your email for a confirmation");
+    } catch (error) {
+        textModal("Error", error.message);
+    } finally {
+        emailBox.value = "";
+        addEmailButton.disabled = false;
+        setNotificationPage();
     }
-
-    account.notificationMethods.push({
-        type: "email",
-        enabled: true,
-        address: email
-    });
-    displayNotificationMethods();
-
-    toast("Email Added", "Check your email for a confirmation");
 }
 
+async function getExistingPushSubscription() {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) return null;
 
-const numberBox = document.getElementById('addSMSNumberBox');
-const carrierBox = document.getElementById('addSMSCarrierBox');
-const addSMSButton = document.getElementById('addSMSNotificationMethodButton');
-const smsUpdate = e => {
-    if (e.key === "Enter") {
-        addSMSNotificationMethod();
-    } else {
-        addSMSButton.disabled = numberBox.value.replace(/\D/g, '').length !== 10 || !carrierBox.value;
-    }
-};
-numberBox.addEventListener('keyup', smsUpdate);
-carrierBox.addEventListener('change', smsUpdate);
+    const reg = await navigator.serviceWorker.getRegistration();
+    if (!reg) return null;
 
-async function addSMSNotificationMethod() {
-    const number = numberBox.value.replace(/\D/g, '');
-    const carrier = carrierBox.value;
-
-    if (!number || !carrier) return;
-    if (number.length !== 10) {
-        textModal("Error", "Enter your phone number in 10-digit format without the country code");
-        return;
-    }
-    if (account.notificationMethods.find(a => a.type === "sms" && a.enabled && a.number === number && a.carrier === carrier)) {
-        textModal("Error", "You're already getting notifications at this number");
-        return;
-    }
-
-    addSMSButton.disabled = true;
-
-    const res = await request('notifications/addSMS.php', {
-        user: account.id,
-        pwd: account.pwd,
-        number,
-        carrier
-    });
-
-    numberBox.value = "";
-    carrierBox.value = "";
-
-    if (res.errorLevel > 0) {
-        textModal("Error", res.message);
-        return;
-    }
-
-    account.notificationMethods.push({
-        type: "sms",
-        enabled: true,
-        number,
-        carrier
-    });
-    displayNotificationMethods();
-
-    toast("SMS Number Added", "Check your messages for a confirmation");
+    return reg.pushManager.getSubscription();
 }
-
-// async function getExistingPushSubscription() {
-//     const reg = await navigator.serviceWorker.ready;
-//     const sub = await reg.pushManager.getSubscription();
-//     return sub;
-// }
 
 function initializePush() {
     if (!("serviceWorker" in navigator && "PushManager" in window)) return;
@@ -205,69 +213,109 @@ function initializePush() {
 initializePush();
 
 async function attemptAddPushMethod() {
-    const perm = await Notification.requestPermission()
-    
-    if (perm === "granted") {
-        const worker = await navigator.serviceWorker.ready;
-        
-        const sub = await worker.pushManager.subscribe({
-            userVisibleOnly: true,
-            applicationServerKey: urlB64ToUint8Array("BDFxOE30BWtMOXpSGFdcTY5GrhGeI4EZZJG-TOVnK56J5Ehg-UTTevPDsuZ5owHVYYgBV_A8pdHFc-cDrhQWyFU")
-        });
-        addPushNotificationMethod(sub);
-        return true;
-    }
+    const perm = await Notification.requestPermission();
 
-    return false;
+    displayNotificationMethods();
+
+    switch (perm) {
+        case "granted":
+            const worker = await navigator.serviceWorker.ready;
+            const sub = await worker.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: urlB64ToUint8Array("BDFxOE30BWtMOXpSGFdcTY5GrhGeI4EZZJG-TOVnK56J5Ehg-UTTevPDsuZ5owHVYYgBV_A8pdHFc-cDrhQWyFU")
+            });
+            addPushNotificationMethod(sub);
+            return true;
+        case "default":
+            textModal("Permission Error", "You didn't allow notifications. Try again and press \"Allow\" in the browser pop-up.");
+            return false;
+        case "denied":
+            textModal("Permission Error", "You've denied notifications. Enable them in your browser settings to receive notifications through this browser.");
+            return false;
+    }
 }
 
 async function addPushNotificationMethod(subscription) {
-    const res = await request('notifications/addPush.php', {
-        user: account.id,
-        pwd: account.pwd,
-        subscription: JSON.stringify(subscription),
-        userAgent: navigator.userAgent
-    });
-
-    if (res.errorLevel > 0) {
-        textModal("Error", res.message);
-        return;
+    let did = localStorage.getItem("did");
+    if (!did) {
+        did = crypto.randomUUID();
+        localStorage.setItem("did", did);
     }
 
-    let exists = false;
-    for (let i = 0; i < account.notificationMethods.length; i++) {
-        const met = account.notificationMethods[i];
-        if (met.type === "push" && met.subscription.endpoint === subscription.endpoint) {
-            exists = true;
-            met.enabled = true;
-            break;
+    let existingMethod;
+    for (const met of account.notificationMethods) {
+        if (met.type === "push" && (met.subscription.endpoint === subscription.endpoint || met.deviceId === did)) {
+            existingMethod = met;
         }
     }
 
-    if (!exists) {
-        account.notificationMethods.push({
+    if (!existingMethod) {
+        const mid = crypto.randomUUID();
+        existingMethod = {
             type: "push",
             enabled: true,
             subscription,
-            userAgent: navigator.userAgent
-        });
+            userAgent: navigator.userAgent,
+            deviceId: did,
+            methodId: mid
+        };
+        account.notificationMethods.push(existingMethod);
     }
 
+    existingMethod.loading = true;
     displayNotificationMethods();
+
+    try {
+        const res = await request('notifications/addPush.php', {
+            user: account.id,
+            pwd: account.pwd,
+            subscription: JSON.stringify(subscription),
+            userAgent: navigator.userAgent,
+            deviceId: did,
+            methodId: existingMethod.methodId
+        });
+
+        if (res.errorLevel > 0) throw new Error(res.message);
+
+        existingMethod.enabled = true;
+        delete existingMethod.error;
+    } catch (error) {
+        textModal("Error", error.message);
+        existingMethod.error = true;
+    } finally {
+        delete existingMethod.loading;
+        displayNotificationMethods();
+    }
 }
 
-async function removeNotificationMethod(index) {
-    const res = await request('notifications/removeMethod.php', {
-        user: account.id,
-        pwd: account.pwd,
-        index: index
-    });
-
-    if (res.errorLevel) {
-        textModal("Error", res.message);
+async function removeNotificationMethod(mid) {
+    let deleteMethod;
+    for (const met of account.notificationMethods) {
+        if (met.methodId === mid) deleteMethod = met;
+    }
+    if (!deleteMethod) {
+        displayNotificationMethods();
         return;
     }
 
-    account.notificationMethods.splice(index, 1);
+    deleteMethod.loading = true;
     displayNotificationMethods();
+
+    try {
+        const res = await request('notifications/removeMethod.php', {
+            user: account.id,
+            pwd: account.pwd,
+            mid: deleteMethod.methodId
+        });
+
+        if (res.errorLevel) throw new Error(res.message);
+
+        account.notificationMethods.splice(account.notificationMethods.indexOf(deleteMethod), 1);
+    } catch (error) {
+        textModal("Error", error.message);
+        delete deleteMethod.loading;
+        deleteMethod.error = true;
+    } finally {
+        displayNotificationMethods();
+    }
 }

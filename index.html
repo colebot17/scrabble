@@ -557,15 +557,14 @@
 			</div>
 			<div class="scrollable">
 				<div id="notificationMethodsList" class="friendList darkerScrollbar">
-					<!-- <div class="friendListItem emailNotificationMethod">
+			   <!-- <div class="friendListItem emailNotificationMethod">
 						<div class="flex flexStart">colebot@colebot.com</div>
 						<button class="iconButton"><span class="material-symbols-rounded">remove</span></button>
 					</div> -->
 				</div>
 			</div>
-			<div class="grid" style="grid-template-columns: 33% 33% 33%;">
+			<div class="grid" style="grid-template-columns: 50% 50%;">
 				<button class="semiHighlight" onclick="setNotificationPage('addEmail')">Add Email</button>
-				<button class="semiHighlight" onclick="setNotificationPage('addSMS')">Add SMS Number</button>
 				<button class="highlight" id="pushSubscribeButton" disabled
 					title="Your browser does not support push notifications">Add Push Method</button>
 			</div>
@@ -579,25 +578,6 @@
 			<div class="grid" style="grid-template-columns: 84% 16%;">
 				<input type="email" class="largeTextInput" id="addNotificationEmailBox" placeholder="Email">
 				<button class="highlight" onclick="addEmailNotificationMethod()" id="addEmailNotificationMethodButton"
-					disabled>Add</button>
-			</div>
-		</div>
-		<div id="notifPage-addSMS" class="notifPage">
-			<div class="flex titleLine">
-				<button class="iconButton" onclick="setNotificationPage('methodList')"><span
-						class="material-symbols-rounded">chevron_left</span></button>
-				<h2 class="noMargin">Add SMS</h2>
-			</div>
-			<div class="grid" style="grid-template-columns: 42% 42% 16%;">
-				<input type="email" class="largeTextInput" id="addSMSNumberBox" placeholder="Phone Number">
-				<select id="addSMSCarrierBox">
-					<option disabled selected value="">--Select Carrier--</option>
-					<option value="at&t">AT&T</option>
-					<option value="sprint">Sprint</option>
-					<option value="t-mobile">T-Mobile</option>
-					<option value="verizon">Verizon</option>
-				</select>
-				<button class="highlight" onclick="addSMSNotificationMethod()" id="addSMSNotificationMethodButton"
 					disabled>Add</button>
 			</div>
 		</div>

@@ -17,6 +17,7 @@ function notify($conn, $user, $notifType, $notifOptions) {
     }
 
     $methods = json_decode($row['notificationMethods'], true);
+    $methodsModified = false;
     $un = $row['name'];
     for ($i = 0; $i < count($methods); $i++) {
         $met = $methods[$i];
@@ -32,22 +33,25 @@ function notify($conn, $user, $notifType, $notifOptions) {
                     sendEmail($met["address"], $subject, $greeting . $body . $disclaimer);
                     break;
 
-                case 'sms':
-                    require_once __DIR__ . "/templates/sms.php";
-                    if (!array_key_exists($notifType, $smsTemplates)) break;
-                    $body = $smsTemplates[$notifType](...$notifOptions);
-                    require_once __DIR__ . "/carriers.php";
-                    $address = $met["number"] . '@' . $carrierAddresses[$met["carrier"]];
-                    require_once "sendEmail.php";
-                    sendEmail($address, 'scrabble.colebot.com', $body);
-                    break;
-
                 case 'push':
                     require_once __DIR__ . "/templates/push.php";
                     if (!array_key_exists($notifType, $pushTemplates)) break;
                     $messageObj = $pushTemplates[$notifType](...$notifOptions);
                     require_once "sendPush.php";
-                    sendPush($met["subscription"], $messageObj);
+                    $report = sendPush($met["subscription"], $messageObj);
+                    if ($report->isSubscriptionExpired()) {
+                        // the subscription is expired, we don't need to keep sending to it
+                        if (array_key_exists("deviceId", $met)) {
+                            // disable the method (will show status in-browser)
+                            $methods[$i]["enabled"] = false;
+                        } else {
+                            // delete the method if it doesn't have a device id
+                            // to keep it associated with a browser
+                            unset($methods[$i]);
+                            $methods = array_values($methods);
+                        }
+                        $methodsModified = true;
+                    }
                     break;
                 
                 default:
@@ -55,6 +59,12 @@ function notify($conn, $user, $notifType, $notifOptions) {
                     break;
             }
         }
+    }
+
+    if ($methodsModified) {
+        $methodsJson = json_encode($methods);
+        $sql = "UPDATE accounts SET notificationMethods='$methodsJson' WHERE id='$user'";
+        $query = mysqli_query($conn, $sql);
     }
 
     return Array("success" => true, "message" => "Notification(s) sent");

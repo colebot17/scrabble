@@ -21,7 +21,8 @@
         <button>Get Info</button>
     </form>
     <h3>User List</h3>
-    <a href="userList.php">View All Users</a>
+    <a href="userList.php">View All Users</a><br>
+    <a href="notificationOverview.php">Notification Overview</a>
     <h3>Is it a word?</h3>
     <form action="wordLookup.php" method="GET">
         <input type="text" name="word" placeholder="Word" required>

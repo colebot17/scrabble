@@ -1,6 +1,7 @@
 {
     "require": {
         "minishlink/web-push": "^9.0",
-        "vlucas/phpdotenv": "^5.6"
+        "vlucas/phpdotenv": "^5.6",
+        "resend/resend-php": "^1.5"
     }
 }

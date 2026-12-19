@@ -11,4 +11,46 @@
     display: grid;
     grid-template-rows: 100%;
     grid-template-columns: 1fr max-content;
+    text-align: start;
+
+    .method-title {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+    .method-info {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+        gap: 3px;
+
+        .chip {
+            padding: 2px 7px;
+            border-width: 2px;
+            border-radius: 100px;
+            border-style: solid;
+            font-weight: bold;
+
+            &.this-browser {
+                color: darkblue;
+                border-color: color-mix(in oklab, var(--background-2), darkblue 25%);
+            }
+            &.permission-needed {
+                color: var(--text-highlight-text);
+                background-color: var(--text-highlight);
+                border-color: color-mix(in oklab, var(--text-highlight), var(--text-highlight-text) 30%);
+                cursor: pointer;
+
+                &:hover {
+                    text-decoration: underline;
+                }
+            }
+            &.permission-blocked, &.disabled-label, &.error-label {
+                color: red;
+                border-color: currentColor;
+            }
+        }
+    }
 }

@@ -38,11 +38,14 @@
         echo '<li>';
         if ($type === "email") {
             echo '<span style="color:gray">Email:</span> ' . $methods[$i]['address'];
-        } else if ($type === "sms") {
-            echo '<span style="color:gray">SMS:</span> +1' . $methods[$i]['number'] . ' - ' . $methods[$i]['carrier'];
+            echo '<ul>';
+            echo '<li><span style="color:gray">Method ID:</span> ' . (array_key_exists("methodId", $methods[$i]) ? $methods[$i]["methodId"] : '<span style="color:red">[Not Set]</span>') . '</li>';
+            echo '</ul>';
         } else if ($type === "push") {
             echo '<span style="color:gray">Push:</span> ' . $methods[$i]['userAgent'];
             echo '<ul>';
+            echo '<li><span style="color:gray">Method ID:</span> ' . (array_key_exists("methodId", $methods[$i]) ? $methods[$i]["methodId"] : '<span style="color:red">[Not Set]</span>') . '</li>';
+            echo '<li><span style="color:gray">Device ID:</span> ' . (array_key_exists("deviceId", $methods[$i]) ? $methods[$i]["deviceId"] : '<span style="color:red">[Not Set]</span>') . '</li>';
             echo '<li><span style="color:gray">Endpoint:</span> ' . $methods[$i]["subscription"]["endpoint"] . '</li>';
             echo '<li><span style="color:gray">Expiration Time: ' . $methods[$i]["subscription"]["expirationTime"] . '</span></li>';
             echo '<li><span style="color:gray">Keys: ' . json_encode($methods[$i]["subscription"]["keys"]) . '</span></li>';
@@ -76,23 +79,6 @@
     <?php echo '<form method="POST" action="addEmailNotificationMethod.php?user=' . $user .'">'; ?>
         <input type="email" name="address" placeholder="Email...">
         <input type="hidden" name="type" value="email">
-        <select name="confirm">
-            <option value="true">Send Confirmation</option>
-            <option value="false">Don't Send Confirmation</option>
-        </select>
-        <button>Add</button>
-    </form>
-
-    <h4>Add SMS Notification Method</h4>
-    <?php echo '<form method="POST" action="addSMSNotificationMethod.php?user=' . $user .'">'; ?>
-        <input type="tel" name="number" placeholder="Phone Number...">
-        <select name="carrier">
-            <option disabled selected value="">--Select Carrier--</option>
-            <option value="at&t">AT&T</option>
-            <option value="sprint">Sprint</option>
-            <option value="t-mobile">T-Mobile</option>
-            <option value="verizon">Verizon</option>
-        </select>
         <select name="confirm">
             <option value="true">Send Confirmation</option>
             <option value="false">Don't Send Confirmation</option>
