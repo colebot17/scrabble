@@ -4,7 +4,6 @@
 $user = $_POST['user'];
 $pwd = $_POST['pwd'];
 $address = $_POST['address'];
-$mid = $_POST['methodId'];
 
 require_once(__DIR__ . "/../util/getConn.php");
 $conn = getConn();
@@ -24,16 +23,17 @@ $exists = false;
 for ($i = 0; $i < count($methods); $i++) {
     $isEmail = $methods[$i]["type"] === "email";
     $matchingAddresses = $methods[$i]["address"] === $address;
-    $matchingMids = $methods[$i]["methodId"] === $mid;
-    if ($isEmail && ($matchingAddresses || $matchingMids)) {
+    if ($isEmail && $matchingAddresses) {
         $exists = true;
         $methods[$i]["enabled"] = true;
         $methods[$i]["address"] = $address;
-        $methods[$i]["methodId"] = $mid;
+        $mid = $methods[$i]["methodId"];
     }
 }
 
 if (!$exists) {
+    require_once __DIR__ . "/../util/uuid.php";
+    $mid = uuid();
     $methods[] = Array(
         "type" => "email",
         "enabled" => true,
@@ -66,6 +66,7 @@ sendEmail($address, "Email address added", $body);
 // return the success response
 $res = Array(
     "errorLevel" => 0,
-    "message" => "Email added."
+    "message" => "Email added.",
+    "methodId" => $mid
 );
 echo json_encode($res);

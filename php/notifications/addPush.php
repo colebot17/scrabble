@@ -6,7 +6,6 @@ $pwd = $_POST['pwd'];
 $subscription = json_decode($_POST['subscription'], true);
 $userAgent = $_POST['userAgent'];
 $did = $_POST['deviceId'];
-$mid = $_POST['methodId'];
 
 require_once(__DIR__ . "/../util/getConn.php");
 $conn = getConn();
@@ -27,18 +26,19 @@ for ($i = 0; $i < count($methods); $i++) {
     $isPush = $methods[$i]["type"] === "push";
     $matchingEndpoints = $methods[$i]["endpoint"] === $subscription["endpoint"];
     $matchingDids = $methods[$i]["deviceId"] === $did;
-    $matchingMids = $methods[$i]["methodId"] === $mid;
-    if ($isPush && ($matchingEndpoints || $matchingDids || $matchingMids)) {
+    if ($isPush && ($matchingEndpoints || $matchingDids)) {
         $exists = true;
         $methods[$i]["enabled"] = true;
         $methods[$i]["subscription"] = $subscription;
         $methods[$i]["userAgent"] = $userAgent;
         $methods[$i]["deviceId"] = $did;
-        $methods[$i]["methodId"] = $mid;
+        $mid = $methods[$i]["methodId"];
     }
 }
 
 if (!$exists) {
+    require_once __DIR__ . "/../util/uuid.php";
+    $mid = uuid();
     $methods[] = Array(
         "type" => "push",
         "enabled" => true,
@@ -54,25 +54,19 @@ $methodsJson = json_encode($methods);
 $sql = "UPDATE accounts SET notificationMethods='$methodsJson' WHERE id='$user'";
 $query = mysqli_query($conn, $sql);
 
-// get the user's name
-$sql = "SELECT name FROM accounts WHERE id='$user'";
-$query = mysqli_query($conn, $sql);
-$row = mysqli_fetch_assoc($query);
-$un = $row['name'];
-
 // close the connection
 $conn->close();
 
 // send the confirmation message
 require "templates/push.php";
 $messageObj = $pushTemplates["confirmation"](null, null, null);
-
 require "sendPush.php";
 sendPush($subscription, $messageObj);
 
 // return the success response
 $res = Array(
     "errorLevel" => 0,
-    "message" => "Push method added."
+    "message" => "Push method added.",
+    "methodId" => $mid
 );
 echo json_encode($res);

@@ -38,10 +38,12 @@
         $confirm = !!$confirm;
     }
 
+    require_once __DIR__ . "/../php/util/uuid.php";
     $newMethod = Array(
         "type" => 'email',
         "address" => $address,
-        "enabled" => true
+        "enabled" => true,
+        "methodId" => uuid()
     );
     $methods[] = $newMethod;
 

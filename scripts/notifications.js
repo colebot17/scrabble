@@ -250,14 +250,12 @@ async function addPushNotificationMethod(subscription) {
     }
 
     if (!existingMethod) {
-        const mid = crypto.randomUUID();
         existingMethod = {
             type: "push",
             enabled: true,
             subscription,
             userAgent: navigator.userAgent,
-            deviceId: did,
-            methodId: mid
+            deviceId: did
         };
         account.notificationMethods.push(existingMethod);
     }
@@ -278,6 +276,7 @@ async function addPushNotificationMethod(subscription) {
         if (res.errorLevel > 0) throw new Error(res.message);
 
         existingMethod.enabled = true;
+        existingMethod.methodId = res.methodId;
         delete existingMethod.error;
     } catch (error) {
         textModal("Error", error.message);
