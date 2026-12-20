@@ -86,7 +86,7 @@ function displayNotificationMethods() {
                         }
 
                         chipRow.appendChild(permissionChip);
-                        expiredChip.remove();
+                        expiredChip?.remove();
                     }
                 }
                 
