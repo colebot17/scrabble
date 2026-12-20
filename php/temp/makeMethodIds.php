@@ -24,7 +24,7 @@ while ($row = mysqli_fetch_assoc($query)) {
 
     if ($updated > 0) {
         $methodsJson = json_encode($methods);
-        $sql2 = "UPDATE accounts SET notificationMethods='$methods' WHERE id='$id'";
+        $sql2 = "UPDATE accounts SET notificationMethods='$methodsJson' WHERE id='$id'";
         $query2 = mysqli_query($conn, $sql2);
         echo "$name: $updated methods updated<br>";
     }
