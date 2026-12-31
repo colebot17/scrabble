@@ -31,23 +31,10 @@ function showTab(tab, updateHistory = true) {
 }
 
 function setSignInMode(mode) {
-	const backButtonKey = {
-		settings: "signOut",
-		changePassword: "settings",
-		changeUsername: "settings",
-		accountSwitcher: "settings",
-		signIn: "accountSwitcher"
-	};
-
 	let $signInCell = $('#signInCell');
 	if (!mode) { // go back if no argument is supplied
 		let currentMode = $signInCell.attr('data-mode');
 		mode = backButtonKey[currentMode];
-	}
-
-	if (mode === 'accountSwitcher' && account.temporaryAccount) {
-		textModal("Error", "You cannot perform this action from this account.")
-		return;
 	}
 
 	$signInCell.off();
@@ -59,21 +46,6 @@ function setSignInMode(mode) {
 			if (action) window[action]();
 		}
 	});
-	
-	removeFromEscStack('signInMode_' + mode);
-
-	if (backButtonKey[mode]) {
-		addToEscStack(() => {
-			setSignInMode(backButtonKey[mode]);
-		}, 'signInMode_' + backButtonKey[mode]);
-	}
-
-	if (mode === 'settings') {
-		if (!account.tutorials?.settings) {
-			startTutorial(settingsTutorial);
-			setTutorial('settings', true);
-		}
-	}
 }
 
 function setGamesList(list) {

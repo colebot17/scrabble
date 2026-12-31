@@ -37,15 +37,15 @@
         $type = $methods[$i]['type'];
         echo '<li>';
         if ($type === "email") {
-            echo '<span style="color:gray">Email:</span> ' . $methods[$i]['address'];
+            echo '<span style="color:gray">Email:</span> ' . $methods[$i]["address"];
             echo '<ul>';
-            echo '<li><span style="color:gray">Method ID:</span> ' . (array_key_exists("methodId", $methods[$i]) ? $methods[$i]["methodId"] : '<span style="color:red">[Not Set]</span>') . '</li>';
+            echo '<li><span style="color:gray">Method ID:</span> ' . (array_key_exists("mid", $methods[$i]) ? $methods[$i]["mid"] : '<span style="color:red">[Not Set]</span>') . '</li>';
             echo '</ul>';
         } else if ($type === "push") {
-            echo '<span style="color:gray">Push:</span> ' . $methods[$i]['userAgent'];
+            echo '<span style="color:gray">Push:</span> ' . $methods[$i]["platform"];
             echo '<ul>';
-            echo '<li><span style="color:gray">Method ID:</span> ' . (array_key_exists("methodId", $methods[$i]) ? $methods[$i]["methodId"] : '<span style="color:red">[Not Set]</span>') . '</li>';
-            echo '<li><span style="color:gray">Device ID:</span> ' . (array_key_exists("deviceId", $methods[$i]) ? $methods[$i]["deviceId"] : '<span style="color:red">[Not Set]</span>') . '</li>';
+            echo '<li><span style="color:gray">Method ID:</span> ' . (array_key_exists("mid", $methods[$i]) ? $methods[$i]["mid"] : '<span style="color:red">[Not Set]</span>') . '</li>';
+            echo '<li><span style="color:gray">Device ID:</span> ' . (array_key_exists("did", $methods[$i]) ? $methods[$i]["did"] : '<span style="color:red">[Not Set]</span>') . '</li>';
             echo '<li><span style="color:gray">Endpoint:</span> ' . $methods[$i]["subscription"]["endpoint"] . '</li>';
             echo '<li><span style="color:gray">Expiration Time: ' . $methods[$i]["subscription"]["expirationTime"] . '</span></li>';
             echo '<li><span style="color:gray">Keys: ' . json_encode($methods[$i]["subscription"]["keys"]) . '</span></li>';

@@ -15,7 +15,6 @@
 	<link rel="stylesheet" type="text/css" href="styles/gamesList.css?v=3"> <!-- games list -->
 	<!-- <link rel="stylesheet" type="text/css" href="styles/customFont.css"> custom font for letter bag -->
 	<link rel="stylesheet" type="text/css" href="styles/tutorialOverlay.css"> <!-- tutorial overlay -->
-	<link rel="stylesheet" type="text/css" href="styles/notificationManager.css?v=1"> <!-- notification manager -->
 	<link rel="stylesheet" type="text/css" href="styles/toast.css"> <!-- toasts -->
 	<link rel="stylesheet" type="text/css" href="styles/media.css?v=1"> <!-- media queries -->
 	<!-- <script type="module" src="//www.colebot.com/themes.js" defer></script> --> <!-- themes -->
@@ -273,161 +272,6 @@
 				<a onclick="setSignInMode('signIn')" class="hoverLine small">Sign In</a>
 			</form>
 
-			<form class="hidden accountForm" id="changePasswordForm" data-action="changePassword"
-				onsubmit="return false;">
-				<div class="flex accountFormTitle">
-					<button class="iconButton" onclick="setSignInMode('settings')">
-						<span class="material-symbols-rounded smallIcon">chevron_left</span>
-					</button>
-					<h3>Change Password</h3>
-				</div>
-
-				<label for="changePasswordPwd">Current Password:</label>
-				<input class="accountFormInput" autocomplete="password" type="password" name="pwd"
-					id="changePasswordPwd"><br>
-
-				<label for="changePasswordNewPwd">New Password:</label>
-				<input class="accountFormInput" autocomplete="new-password" type="password" name="newPwd"
-					id="changePasswordNewPwd"><br>
-
-				<label for="changePasswordConfirmNewPwd">Confirm New Password:</label>
-				<input class="accountFormInput" autocomplete="new-password" type="password" name="confirmNewPwd"
-					id="changePasswordConfirmNewPwd"><br>
-
-				<button type="submit" onclick="changePassword()">Change Password</button>
-				<!-- <br>
-					
-				<span class="finePrint">Email <a class="underline hoverDarken" href="mailto:colebot17@gmail.com?subject=Reset%20my%20Password">colebot17@gmail.com</a> if you don't know your current password.</span> -->
-			</form>
-
-			<form class="hidden accountForm" id="changeUsernameForm" data-action="changeUsername"
-				onsubmit="return false;">
-				<div class="flex accountFormTitle">
-					<button class="iconButton" onclick="setSignInMode('settings')">
-						<span class="material-symbols-rounded smallIcon">chevron_left</span>
-					</button>
-					<h3>Change Username</h3>
-				</div>
-
-				<label for="changeUsernameNewName">New Username:</label>
-				<input class="accountFormInput" autocomplete="username" type="text" name="newName"
-					id="changeUsernameNewName"><br>
-
-				<label for="changeUsernamePwd">Password:</label>
-				<input class="accountFormInput" autocomplete="password" type="password" name="pwd"
-					id="changeUsernamePwd"><br>
-
-				<button type="submit" onclick="changeUsername()">Change Username</button>
-			</form>
-
-			<div class="hidden accountForm" id="accountSwitcherForm">
-				<div class="flex accountFormTitle">
-					<button class="iconButton" onclick="setSignInMode('settings')">
-						<span class="material-symbols-rounded smallIcon">chevron_left</span>
-					</button>
-					<h3>Switch Accounts</h3>
-				</div>
-
-				<div class="accountList" id="accountSwitcherList">
-					Available accounts will appear here.
-				</div>
-				<br>
-				<a class="finePrint hoverDarken hoverLine" onclick="removeAllSavedAccounts()">Remove all saved
-					accounts</a>
-			</div>
-
-			<div class="hidden accountForm" id="settingsForm">
-				<div class="flex accountFormTitle">
-					<button class="iconButton" onclick="setSignInMode('signOut')">
-						<span class="material-symbols-rounded smallIcon">chevron_left</span>
-					</button>
-					<h3>Settings</h3>
-				</div>
-				<div id="settings">
-					<div id="accountSettingsSection" class="settingsSection">
-						<a onclick="setSignInMode('changeUsername')" class="hoverLine small" tabindex="0">Change
-							Username</a>
-						<a onclick="setSignInMode('changePassword')" class="hoverLine small" tabindex="0">Change
-							Password</a>
-						<a onclick="setSignInMode('accountSwitcher')" class="hoverLine small" tabindex="0">Switch
-							Accounts</a>
-						<button class="flex" onclick="setSignInMode('signOutConfirm')">
-							<span class="material-symbols-rounded smallIcon">logout</span>
-							Sign Out
-						</button>
-					</div>
-					<div id="displayModeSettingSection" class="settingsSection">
-						<div id="displayModeButtonContainer">
-							<button class="iconButton displayModeButton" id="cardViewButton" title="Card View (Default)"
-								aria-pressed="true" onclick="setDisplayMode('card')">
-								<span class="material-symbols-rounded">grid_view</span>
-							</button>
-							<button class="iconButton displayModeButton" id="listViewButton" title="List View"
-								onclick="setDisplayMode('list')">
-								<span class="material-symbols-rounded">view_list</span>
-							</button>
-						</div>
-						<span class="finePrint" title="Affects current browser only">Game List View</span>
-					</div>
-					<div id="manageNotificationsSection" class="settingsSection">
-						<button class="iconButton" onclick="manageNotifications()"><span
-								class="material-symbols-rounded">notifications</span></button>
-						<span class="finePrint">Notifications</span>
-					</div>
-					<div id="chatSettingSection" class="settingsSection">
-						<label class="toggleSwitch">
-							<input type="checkbox" id="hideChatBoxToggle">
-							<span></span>
-						</label>
-						<span class="finePrint" title="Affects current browser only">Hide In-Game Chat</span>
-					</div>
-					<div id="languageSettingSection" class="settingsSection">
-						<label><input type="radio" id="englishDefaultLanguageOption" class="defaultLanguageOption"
-								name="defaultLanguage" value="english">English</label>
-						<label><input type="radio" id="spanishDefaultLanguageOption" class="defaultLanguageOption"
-								name="defaultLanguage" value="spanish">Spanish</label>
-						<label><input type="radio" id="frenchDefaultLanguageOption" class="defaultLanguageOption"
-								name="defaultLanguage" value="french">French</label>
-						<span class="finePrint">Default Language</span>
-					</div>
-					<!-- <div class="settingsSection">
-						<button class="iconButton chooseThemeButton">
-							<span class="material-symbols-rounded">
-								palette
-							</span>
-						</button>
-						<span class="finePrint">Set Theme</span>
-					</div> -->
-				</div>
-			</div>
-
-			<div class="hidden accountForm flex col stretch" id="signOutConfirmForm">
-				<h3 class="accountFormTitle">Really Sign Out?</h3>
-				<div class="flex stretch noMargin">
-					<button class="flexGrow" onclick="setSignInMode('settings')">Cancel</button>
-					<button class="flexGrow highlight" onclick="signOut(false)">Sign Out</button>
-				</div>
-			</div>
-
-			<div class="hidden accountForm flex col stretch" id="changeUsernameConfirmForm">
-				<h3 class="accountFormTitle">Really Change Your Username?</h3>
-				<div>This action will change how others see you across the site.</div>
-				<div class="flex stretch noMargin">
-					<button class="flexGrow" onclick="setSignInMode('settings')">Cancel</button>
-					<button class="flexGrow highlight" onclick="changeUsername(true)">Change</button>
-				</div>
-			</div>
-
-			<div class="hidden accountForm flex col stretch" id="changePasswordConfirmForm">
-				<h3 class="accountFormTitle">Really Change Your Password?</h3>
-				<div>You will be signed out of all devices, and you will lose the ability to sign in using your old
-					password.</div>
-				<div class="flex stretch noMargin">
-					<button class="flexGrow" onclick="setSignInMode('settings')">Cancel</button>
-					<button class="flexGrow highlight" onclick="changePassword(true)">Change</button>
-				</div>
-			</div>
-
 			<div class="hidden accountForm flex gap10" id="signOutForm">
 				<button class="iconButton hidden" id="shareButton" onclick="share()" title="Share">
 					<span class="material-symbols-rounded">share</span>
@@ -436,8 +280,8 @@
 					title="Friends">
 					<span class="material-symbols-rounded">group</span>
 				</button>
-				<span id="accountNameLabel"></span>
-				<button class="iconButton" id="settingsButton" onclick="setSignInMode('settings')" title="Settings">
+				<span class="account-name-label"></span>
+				<button class="iconButton" id="settings-dialog-open-button" title="Settings">
 					<span class="material-symbols-rounded">settings</span>
 				</button>
 			</div>
@@ -547,41 +391,141 @@
 			<label><input type="radio" name="lang" id="frenchLangOption" value="french">French</label>
 		</div>
 	</div>
-	<div class="modal hidden" id="notificationManagerModal">
-		<button class="iconButton modalCloseButton" onclick="$('#notificationManagerModal').modalClose()">
+	<dialog class="modal" id="settings-dialog">
+		<button class="iconButton modalCloseButton" id="settings-dialog-close-button">
 			<span class="material-symbols-rounded">close</span>
 		</button>
-		<div id="notifPage-methodList" class="notifPage">
-			<div class="titleLine flex col">
-				<h2 class="noMargin">Notifications</h2>
+		<button class="iconButton modalCloseButton" id="settings-dialog-back-button">
+			<span class="material-symbols-rounded">chevron_left</span>
+		</button>
+		<div class="wrapper">
+			<div class="side-nav">
+				<span class="nav-item title">Settings</span>
+				<button class="nav-item open" data-page="display">
+					<span>Display</span>
+					<span class="material-symbols-rounded smallIcon textColorLight">chevron_right</span>
+				</button>
+				<button class="nav-item" data-page="account">
+					<span>Account</span>
+					<span class="material-symbols-rounded smallIcon textColorLight">chevron_right</span>
+				</button>
+				<button class="nav-item" data-page="notifications">
+					<span>Notifications</span>
+					<span class="material-symbols-rounded smallIcon textColorLight">chevron_right</span>
+				</button>
+				<button class="nav-item" data-page="privacy">
+					<span>Privacy</span>
+					<span class="material-symbols-rounded smallIcon textColorLight">chevron_right</span>
+				</button>
+				<span class="nav-spacer"></span>
+				<button class="nav-item" data-page="about">
+					<span>About</span>
+					<span class="material-symbols-rounded smallIcon textColorLight">chevron_right</span>
+				</button>
 			</div>
-			<div class="scrollable">
-				<div id="notificationMethodsList" class="friendList darkerScrollbar">
-			   <!-- <div class="friendListItem emailNotificationMethod">
-						<div class="flex flexStart">colebot@colebot.com</div>
-						<button class="iconButton"><span class="material-symbols-rounded">remove</span></button>
+			<div class="pages">
+				<div class="page" data-page="display">
+					<h3 class="page-title">Display</h3>
+					<!-- <div class="segmented-setting flex spaceBetween" data-setting="theme">
+						<span id="theme-setting-label">Theme</span>
+						<div id="theme-setting" class="segmented-control small horizontal" role="radiogroup" aria-labelledby="theme-setting-label">
+							<label class="hideRadio"><input type="radio" name="theme" value="light">Light</label>
+							<label class="hideRadio"><input type="radio" name="theme" value="dark">Dark</label>
+							<label class="hideRadio"><input type="radio" name="theme" value="default" checked>Default</label>
+						</div>
 					</div> -->
+					<div class="segmented-setting setting-row" data-setting="game_list_view">
+						<span id="gamelistview-setting-label">Game List View</span>
+						<div id="gamelistview-setting" class="segmented-control small horizontal" role="radiogroup" aria-labelledby="gamelistview-setting-label">
+							<label class="hideRadio"><input type="radio" name="gamelistview" value="card" checked>Cards</label>
+							<label class="hideRadio"><input type="radio" name="gamelistview" value="list">List</label>
+						</div>
+					</div>
+					<div class="segmented-setting setting-row" data-setting="hide_chat">
+						<span id="chat-setting-label">In-Game Chat</span>
+						<div id="chat-setting" class="segmented-control small horizontal" role="radiogroup" aria-labelledby="chat-setting-label">
+							<label class="hideRadio"><input type="radio" name="chat" value="true">Hidden</label>
+							<label class="hideRadio"><input type="radio" name="chat" value="false" checked>Visible</label>
+						</div>
+					</div>
+					<div class="segmented-setting setting-row" data-setting="default_language">
+						<span id="language-setting-label">Default Language</span>
+						<div id="language-setting" class="segmented-control small horizontal" role="radiogroup" aria-labelledby="language-setting-label">
+							<label class="hideRadio"><input type="radio" name="language" value="english" checked>English</label>
+							<label class="hideRadio"><input type="radio" name="language" value="spanish">Spanish</label>
+							<label class="hideRadio"><input type="radio" name="language" value="french">French</label>
+						</div>
+					</div>
 				</div>
-			</div>
-			<div class="grid" style="grid-template-columns: 50% 50%;">
-				<button class="semiHighlight" onclick="setNotificationPage('addEmail')">Add Email</button>
-				<button class="highlight" id="pushSubscribeButton" disabled
-					title="Your browser does not support push notifications">Add Push Method</button>
+				<div class="page hidden" data-page="account">
+					<h3 class="page-title">Account</h3>
+					<div class="setting-row">
+						<span class="account-name-label"></span>
+						<button id="signout-button" class="semiHighlight">Sign Out</button>
+					</div>
+					<!-- <div class="flex spaceBetween">
+						<span>Multi-Factor Authentication</span>
+						<button class="highlight">Set Up</button>
+					</div> -->
+					<div class="flex col stretch" style="text-align:start;gap:7px;">
+						<span>Change Username</span>
+						<div class="form" id="change-username-form">
+							<input id="change-username-username" type="text" placeholder="New Username...">
+							<input id="change-username-password" type="password" placeholder="Password...">
+							<button id="change-username-button">Go</button>
+						</div>
+					</div>
+					<div class="flex col stretch gap5" style="text-align:start">
+						<span>Change Password</span>
+						<div class="form" id="change-password-form">
+							<input id="change-password-old" type="password" placeholder="Old Password...">
+							<input id="change-password-new" type="password" placeholder="New Password...">
+							<input id="change-password-confirm" type="password" placeholder="Confirm New Password...">
+							<button id="change-password-button">Go</button>
+						</div>
+					</div>
+					<!-- <button class="fullWidth" style="color:red;font-weight:bold;border-width:2px">Deactivate Account</button> -->
+				</div>
+				<div class="page hidden" data-page="notifications">
+					<h3 class="page-title">Notifications</h3>
+					<div class="notification-methods-list emptyHidden"></div>
+					<div id="push-notifications-settings-row" class="setting-row">
+						<span>Push Notifications</span>
+						<span class="flex">
+							<span id="push-notifications-spinner" class="material-symbols-rounded smallIcon spins hidden">progress_activity</span>	
+							<button id="push-notifications-setup-button" class="highlight">Set Up</button>
+						</span>
+					</div>
+					<div class="flex col stretch" style="text-align:start">
+						<span>Email Notifications</span>
+						<div class="email-add-form">
+							<input id="email-notification-add-input" type="text" placeholder="Email...">
+							<button id="email-notification-add-button">Add</button>
+						</div>
+					</div>
+				</div>
+				<div class="page hidden" data-page="privacy">
+					<h3 class="page-title">Privacy</h3>
+					<div class="segmented-setting flex spaceBetween" data-setting="allow_stranger_games">
+						<span id="gamesfrom-setting-label">Allow Games From</span>
+						<div id="gamesfrom-setting" class="segmented-control small horizontal" role="radiogroup" aria-labelledby="gamesfrom-setting-label">
+							<label class="hideRadio"><input type="radio" name="gamesfrom" value="true" checked>Anyone</label>
+							<label class="hideRadio"><input type="radio" name="gamesfrom" value="false">Friends Only</label>
+						</div>
+					</div>
+				</div>
+				<div class="page hidden" data-page="about">
+					<h3 class="page-title">About</h3>
+					<span>Made by Colebot</span>
+					<div class="flex gap10">
+						<a class="underline" href="https://www.colebot.com" target="_blank">Colebot.com</a>
+						<a class="underline" href="https://github.com/colebot17/scrabble" target="_blank">Github</a>
+					</div>
+				</div>
+				<div id="feedback-popover" popover="manual" role="alert"></div>
 			</div>
 		</div>
-		<div id="notifPage-addEmail" class="notifPage">
-			<div class="flex titleLine">
-				<button class="iconButton" onclick="setNotificationPage('methodList')"><span
-						class="material-symbols-rounded">chevron_left</span></button>
-				<h2 class="noMargin">Add Email</h2>
-			</div>
-			<div class="grid" style="grid-template-columns: 84% 16%;">
-				<input type="email" class="largeTextInput" id="addNotificationEmailBox" placeholder="Email">
-				<button class="highlight" onclick="addEmailNotificationMethod()" id="addEmailNotificationMethodButton"
-					disabled>Add</button>
-			</div>
-		</div>
-	</div>
+	</dialog>
 	<div class="modal hidden" id="letterExchangeModal">
 		<h2>Choose letters to exchange</h2>
 		<div class="letterBank" id="letterExchangeBank"></div>
@@ -623,8 +567,6 @@
 	</script>
 	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script> <!-- import jQuery -->
 	<script type="text/javascript" src="scripts/util.js?v=4" defer></script>
-	<script type="text/javascript" src="scripts/settings.js" defer></script>
-	<script type="text/javascript" src="scripts/defaultLanguage.js" defer></script>
 	<script type="text/javascript" src="scripts/pages.js?v=2" defer></script>
 	<script type="text/javascript" src="scripts/canvas.js?v=19" defer></script>
 	<script type="text/javascript" src="scripts/board.js?v=13" defer></script>
@@ -644,9 +586,7 @@
 	<script type="text/javascript" src="scripts/createGame.js" defer></script>
 	<script type="text/javascript" src="scripts/tutorial.js" defer></script>
 	<script type="text/javascript" src="scripts/share.js" defer></script>
-	<script type="text/javascript" src="scripts/gamesList.js?v=2" defer></script>
 	<script type="text/javascript" src="scripts/letterExchange.js?v=3" defer></script>
-	<script type="text/javascript" src="scripts/notifications.js?v=4" defer></script>
 	<script type="text/javascript" src="scripts/draft.js?v=3" defer></script>
 	<script type="text/javascript" src="scripts/nudge.js" defer></script>
 	<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -658,6 +598,8 @@
 	<script type="module" src="scripts/moduleScript.js?v=5" defer></script>
 	<script type="text/javascript" src="scripts/script.js?v=15" defer></script>
 	<script type="text/javascript" src="scripts/demo.js" defer></script>
+
+	<script type="module" src="scripts/main-module.js"></script>
 </body>
 
 </html>

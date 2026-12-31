@@ -2,24 +2,29 @@
 
 function getGamesList($conn, int $userId) {
     // get the data we need
-    $sql = "SELECT pwd, games FROM accounts WHERE id='$userId'";
-    $query = mysqli_query($conn, $sql);
-    if (!$query) return false;
-    $row = mysqli_fetch_assoc($query);
-    $games = json_decode($row['games'], true);
+    $sql = "SELECT games FROM accounts WHERE id=?";
+    $result = mysqli_execute_query($conn, $sql, [ $userId ]);
+    if (!$result) return false;
+    $row = mysqli_fetch_assoc($result);
+    $games = json_decode($row["games"], true);
+
+    if (!$games) return [];
 
     // define empty variables
     $anyGameRemoved = false;
     $fullGamesList = Array();
 
-    // add each game object to the full games list
-    for ($i = 0; $i < count($games); $i++) {
-        $gameId = $games[$i];
-        $sql = "SELECT name, lang, turn, inactive, players, chat, lastUpdate, endDate FROM games WHERE id='$gameId'";
-        $query = mysqli_query($conn, $sql);
-        if (!$query) return false;
-        $row = mysqli_fetch_assoc($query);
+    // $sql = "SELECT g.* FROM accounts a JOIN JSON_TABLE(a.games, '$[*]' COLUMNS (id INT PATH '$')) AS jt JOIN games g ON g.id = jt.id WHERE a.id = ?";
+    $placeholders = implode(", ", array_fill(0, count($games), "?"));
+    $sql = "SELECT * FROM games WHERE id IN ($placeholders)";
+    $result = mysqli_execute_query($conn, $sql, array_values($games));
+    if (!$result) return false;
 
+    $namesToGet = [];
+
+    while ($row = mysqli_fetch_assoc($result)) {
+        $gameId = $row["id"];
+        
         // if the game cannot be found
         if (!$row) {
             // remove it from the list (we will upload this later)
@@ -41,7 +46,7 @@ function getGamesList($conn, int $userId) {
         if ($endDate === '0000-00-00') $endDate = null;
 
         $game = Array(
-            "id" => (int)$games[$i],
+            "id" => (int)$gameId,
             "name" => $row['name'],
             "lang" => $row['lang'],
             "turn" => (int)$row['turn'],
@@ -57,14 +62,13 @@ function getGamesList($conn, int $userId) {
             $player = $players[$j];
             $playerId = (int)$player['id'];
 
-            $sql = "SELECT name FROM accounts WHERE id='$playerId'";
-            $query = mysqli_query($conn, $sql);
-            if (!$query) return false;
-            $row = mysqli_fetch_assoc($query);
+            if (!in_array($playerId, $namesToGet)) {
+                $namesToGet[] = $playerId;
+            }
 
             $playerObj = Array(
                 "id" => $playerId,
-                "name" => $row['name'],
+                // names are gotten and inserted later
                 "points" => (int)$player['points'],
                 "endGameRequest" => $player['endGameRequest'] ?? false
             );
@@ -111,6 +115,23 @@ function getGamesList($conn, int $userId) {
 
         // add the new game to the full list
         $fullGamesList[] = $game;
+    }
+
+    // get and add in the player names
+    $placeholders = implode(", ", array_fill(0, count($namesToGet), "?"));
+    $sql = "SELECT id, name FROM accounts WHERE id IN ($placeholders)";
+    $result = mysqli_execute_query($conn, $sql, array_values($namesToGet));
+    if ($result) {
+        $playerNames = [];
+        while ($row = mysqli_fetch_assoc($result)) {
+            $playerNames[$row["id"]] = $row["name"];
+        }
+        for ($i = 0; $i < count($fullGamesList); $i++) {
+            for ($j = 0; $j < count($fullGamesList[$i]["players"]); $j++) {
+                $pid =  $fullGamesList[$i]["players"][$j]["id"];
+                $fullGamesList[$i]["players"][$j]["name"] = $playerNames[$pid];
+            }
+        }
     }
 
     // if any game has been removed, upload the new games list

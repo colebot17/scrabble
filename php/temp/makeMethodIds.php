@@ -15,9 +15,9 @@ while ($row = mysqli_fetch_assoc($query)) {
 
     $updated = 0;
     for ($i = 0; $i < count($methods); $i++) {
-        if (!array_key_exists("methodId", $methods[$i])) {
+        if (!array_key_exists("mid", $methods[$i])) {
             require_once __DIR__ . "/../util/uuid.php";
-            $methods[$i]["methodId"] = uuid();
+            $methods[$i]["mid"] = uuid();
             $updated++;
         }
     }

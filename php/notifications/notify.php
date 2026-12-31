@@ -41,7 +41,7 @@ function notify($conn, $user, $notifType, $notifOptions) {
                     $report = sendPush($met["subscription"], $messageObj);
                     if ($report->isSubscriptionExpired()) {
                         // the subscription is expired, we don't need to keep sending to it
-                        if (array_key_exists("deviceId", $met)) {
+                        if (array_key_exists("did", $met)) {
                             // disable the method (will show status in-browser)
                             $methods[$i]["enabled"] = false;
                         } else {

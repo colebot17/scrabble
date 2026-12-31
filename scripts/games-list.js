@@ -1,16 +1,18 @@
-function updateGamesList(dispMode = localStorage.gameListDisplayMode || "card") {
-    if (!account.games) return;
+import { getSetting } from "./settings.js";
+import { legacy } from "./legacy.js";
 
-	// make sure the data attribute matches the current mode
-    updateDisplayMode(dispMode);
+export function updateGamesList() {
+    const dispMode = getSetting("game_list_view");
+
+    if (!legacy.account().games) return;
 
     // split the games list into active and inactive
     let activeGames = [];
     let inactiveGames = [];
-    for (let i = 0; i < account.games.length; i++) {
-        const game = account.games[i];
+    for (let i = 0; i < legacy.account().games.length; i++) {
+        const game = legacy.account().games[i];
 
-        // check if the language is supported
+        // check if the language is supporte
         if (!langInfo[game.lang]) continue;
 
         // convert date strings to date objects
@@ -54,8 +56,8 @@ function updateActiveGamesList(games, dispMode = "card") {
 
     // then sort by whether it is the current user's turn
     games.sort(function(a, b) {
-        let aTurn = parseInt(a.players[parseInt(a.turn) % a.players.length].id) === account.id;
-        let bTurn = parseInt(b.players[parseInt(b.turn) % b.players.length].id) === account.id;
+        let aTurn = parseInt(a.players[parseInt(a.turn) % a.players.length].id) === legacy.account().id;
+        let bTurn = parseInt(b.players[parseInt(b.turn) % b.players.length].id) === legacy.account().id;
         if (aTurn && !bTurn) return -1;
         if (!aTurn && bTurn) return 1;
         return 0;
@@ -125,7 +127,7 @@ function activeGameCard(game) {
     let turnUser = parseInt(game.players[turnIndex].id);
 
     const content = /* html */ `
-        <div class="listGame${turnUser === account.id ? " currentPlayerTurn" : ""}${game.chatUnread ? ` badge` : ``}" id="listGame${game.id}">
+        <div class="listGame${turnUser === legacy.account().id ? " currentPlayerTurn" : ""}${game.chatUnread ? ` badge` : ``}" id="listGame${game.id}">
             <div class="listGameTitleBox">
                 <span class="listGameName" onclick="renameGame(${game.id}, 'list')">
                     ${game.name || `#${game.id}`}
@@ -137,11 +139,11 @@ function activeGameCard(game) {
                 ` : ``}
             </div>
             <div class="listGamePlayerList">
-                ${game.lang !== account.defaultLang ? /* html */ `<div class="gameLanguageBox">${game.lang.toTitleCase()}</div>` : ''}
+                ${game.lang !== getSetting("default_language") ? /* html */ `<div class="gameLanguageBox">${game.lang.toTitleCase()}</div>` : ''}
                 ${playerList(game)}
             </div>
-            <button class="openGameButton${turnUser === account.id ? " highlight" : ""}" onclick="loadGame(${game.id}, 'expand')" data-gameid="${game.id}">
-                ${turnUser === account.id ? "Play" : "View"}
+            <button class="openGameButton${turnUser === legacy.account().id ? " highlight" : ""}" onclick="loadGame(${game.id}, 'expand')" data-gameid="${game.id}">
+                ${turnUser === legacy.account().id ? "Play" : "View"}
             </button>
         </div>
     `;
@@ -172,7 +174,7 @@ function inactiveGameCard(game) {
                 ` : ``}
             </div>
             <div class="listGamePlayerList">
-                ${game.lang !== account.defaultLang ? /* html */ `<div class="gameLanguageBox">${game.lang.toTitleCase()}</div>` : ''}
+                ${game.lang !== getSetting("default_language") ? /* html */ `<div class="gameLanguageBox">${game.lang.toTitleCase()}</div>` : ''}
                 ${playerList(game)}
             </div>
             <button class="openGameButton" onclick="loadGame(${game.id}, 'expand')" data-gameid="${game.id}">
@@ -194,7 +196,7 @@ function gameLI(game) {
         let turnPlayer = game.players[turnIndex];
 
         let turnName = "<b><u>" + turnPlayer.name + "</u></b>'s";
-        if (turnPlayer.id === account.id) {
+        if (turnPlayer.id === legacy.account().id) {
             turnName = "Your";
             currentPlayerTurn = true;
         }
@@ -207,7 +209,7 @@ function gameLI(game) {
             const player = game.players[game.winnerIndices[i]];
 
             // this ensures that "You" appears at the front of the list
-            if (player.id === account.id) {
+            if (player.id === legacy.account().id) {
                 winnerNames.unshift("You");
             } else {
                 winnerNames.push(player.name);
@@ -238,7 +240,7 @@ function gameLI(game) {
                 </span>
 			</div>
 			<div class="flex fullHeight">
-                ${game.lang !== account.defaultLang ? /* html */ `<div class="gameLanguageBox">${langInfo[game.lang].languageAbbreviation.toTitleCase()}</div>` : ''}
+                ${game.lang !== getSetting("default_language") ? /* html */ `<div class="gameLanguageBox">${langInfo[game.lang].languageAbbreviation.toTitleCase()}</div>` : ''}
 				<span class="material-symbols-rounded textColorLight">
 					chevron_right
 				</span>
@@ -282,39 +284,9 @@ function playerList(game) {
 
 function inlinePlayerList(players) {
     // remove self
-    const fPlayers = players.filter(p => p.id !== account.id);
+    const fPlayers = players.filter(p => p.id !== legacy.account().id);
 
 	return "with " + nlList(getPropArray(fPlayers, 'name'), "<b>", "</b>");
-}
-
-function setDisplayMode(mode) {
-	// store in local storage
-	if (mode !== "card") { // card is the default and doesn't need to be stored
-		localStorage.gameListDisplayMode = mode;
-	} else {
-		localStorage.removeItem('gameListDisplayMode');
-	}
-
-    // run the update function
-	updateDisplayMode(mode);
-
-	// update the games list using the new mode
-	updateGamesList(mode);
-}
-
-function updateDisplayMode(mode = localStorage.gameListDisplayMode || "card") {
-    // set the data attribute
-	document.getElementById('gamesCell').dataset.displaymode = mode;
-
-    // update the buttons
-	const buttons = document.getElementsByClassName('displayModeButton');
-	for (let i = 0; i < buttons.length; i++) {
-		if (buttons[i].id === (mode + "ViewButton")) {
-			buttons[i].setAttribute("aria-pressed", "true");
-		} else {
-			buttons[i].setAttribute("aria-pressed", "false");
-		}
-	}
 }
 
 function showNewlyInactiveGames(newlyInactiveGames) {
