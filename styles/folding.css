@@ -1,0 +1,54 @@
+@media (device-posture) and (horizontal-viewport-segments) and (vertical-viewport-segments) {
+    #settings-dialog {
+        margin: 0;
+        left: calc(50% - (min(calc(100% - 2em - 6px), 500px))/2);
+        top: calc(50% - (min(calc(100% - 2em - 6px), 400px))/2);
+        
+        transition: top 0.2s, left 0.2s, width 0.2s, height 0.2s;
+        
+        @media (device-posture: folded) and (horizontal-viewport-segments >= 2) {
+            margin-inline: 0;
+            left: calc(env(viewport-segment-left 0 0) + 1em + 3px);
+            width: calc(env(viewport-segment-width 0 0) - 20px - 1em - 3px);
+        }
+        @media (device-posture: folded) and (vertical-viewport-segments >= 2) {
+            margin-top: 0;
+            margin-bottom: 0;
+            top: calc(env(viewport-segment-top 0 1) + 20px);
+            height: calc(env(viewport-segment-height 0 1) - 20px - 1em - 3px);
+        }
+    }
+
+    @media (orientation: landscape) and (horizontal-viewport-segments = 2) {
+        #scrabbleGrid[data-tab=home][data-signedin=true], #scrabbleGrid[data-tab=friends][data-signedin=true], #scrabbleGrid[data-tab=game] {
+            grid-template-columns: calc(env(viewport-segment-width 0 0) - 10px - 40px/2) 1fr calc(env(viewport-segment-width 1 0) - 10px - 40px/2);
+
+            #spacerCell {
+                display: unset;
+                grid-column: 2;
+                grid-row: 1 / -1;
+            }
+
+            #gamesCell, #canvasCell {
+                grid-column: 3;
+            }
+        }
+
+        #scrabbleGrid[data-tab=home][data-signedin=false] {
+            grid-template-columns: env(viewport-segment-width 0 0) 1fr max-content 2fr 0px;
+        }
+    }
+
+    @media (orientation: portrait) and (vertical-viewport-segments = 2) {
+        #scrabbleGrid[data-tab=home][data-signedin=false] {
+            grid-template-rows: env(viewport-segment-height 0 0) 1fr max-content 2fr;
+
+            #welcomeCell {
+                grid-row: 1;
+            }
+            #signInCell {
+                grid-row: 3;
+            }
+        }
+    }
+}

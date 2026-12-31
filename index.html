@@ -13,10 +13,12 @@
 	<link rel="stylesheet" type="text/css" href="styles/scrabble.css?v=10">
 	<link rel="stylesheet" type="text/css" href="styles/logo.css?v=2"> <!-- loading animation -->
 	<link rel="stylesheet" type="text/css" href="styles/gamesList.css?v=3"> <!-- games list -->
+	<link rel="stylesheet" type="text/css" href="styles/settings-dialog.css"> <!-- settings dialog -->
 	<!-- <link rel="stylesheet" type="text/css" href="styles/customFont.css"> custom font for letter bag -->
 	<link rel="stylesheet" type="text/css" href="styles/tutorialOverlay.css"> <!-- tutorial overlay -->
 	<link rel="stylesheet" type="text/css" href="styles/toast.css"> <!-- toasts -->
 	<link rel="stylesheet" type="text/css" href="styles/media.css?v=1"> <!-- media queries -->
+	<link rel="stylesheet" type="text/css" href="styles/folding.css"> <!-- folding device support -->
 	<!-- <script type="module" src="//www.colebot.com/themes.js" defer></script> --> <!-- themes -->
 
 	<!-- import the font 'Rubik' -->
@@ -33,7 +35,7 @@
 </head>
 
 <body class="scrabble">
-	<div class="grid" id="scrabbleGrid" data-tab="home" data-signedin="none">
+	<div id="scrabbleGrid" data-tab="home" data-signedin="none">
 		<div id="welcomeCell" class="gridCell">
 			<div class="scrabbleLogo">
 				<div class="slLetter" id="slLetter1">S</div>
@@ -351,6 +353,8 @@
 				</button>
 			</div>
 		</div>
+
+		<div id="spacerCell" class="gridCell"></div>
 	</div>
 	<div class="modal hidden" id="createGameModal">
 		<button class="iconButton modalCloseButton" onclick="$('#createGameModal').modalClose()">
@@ -489,7 +493,7 @@
 				<div class="page hidden" data-page="notifications">
 					<h3 class="page-title">Notifications</h3>
 					<div class="notification-methods-list emptyHidden"></div>
-					<div id="push-notifications-settings-row" class="setting-row">
+					<div id="push-notifications-settings-row" class="setting-row hidden">
 						<span>Push Notifications</span>
 						<span class="flex">
 							<span id="push-notifications-spinner" class="material-symbols-rounded smallIcon spins hidden">progress_activity</span>	

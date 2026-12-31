@@ -134,7 +134,10 @@ function addSettingListeners() {
     document.getElementById("change-password-button")?.addEventListener("click", tryChangePassword);
 
     // push notification setup button
-    document.getElementById("push-notifications-setup-button")?.addEventListener("click", attemptAddPushMethod);
+    if ("serviceWorker" in navigator && "PushManager" in window && "Notification" in window) {
+        document.getElementById("push-notifications-settings-row")?.classList.remove("hidden");
+        document.getElementById("push-notifications-setup-button")?.addEventListener("click", attemptAddPushMethod);
+    }
 
     // email notification add button
     const addEmailInput = document.getElementById("email-notification-add-input");
