@@ -8,7 +8,7 @@ require_once(__DIR__ . "/util/getConn.php");
 $conn = getConn();
 
 // check password
-$sql = "SELECT pwd FROM accounts WHERE name='$name'";
+$sql = "SELECT * FROM accounts WHERE name='$name'";
 $query = mysqli_query($conn, $sql);
 $row = mysqli_fetch_assoc($query);
 if ($row['pwd'] !== "" && !password_verify($pwd, $row['pwd'])) {
@@ -21,13 +21,16 @@ $obj = Array();
 $obj['temporaryAccount'] = $row['pwd'] === "";
 
 // get the id, name, etc.
-$sql = "SELECT id, name, defaultLang, tutorials, notificationMethods FROM accounts WHERE name='$name'";
-$query = mysqli_query($conn, $sql);
-$row = mysqli_fetch_assoc($query);
 $obj['id'] = (int)$row['id'];
 $obj['name'] = $row['name'];
-$obj['defaultLang'] = $row['defaultLang'];
 $obj['tutorials'] = json_decode($row['tutorials'], true);
+
+// send account settings
+$accSettings = [
+	"default_language" => $row["default_language"],
+	"allow_stranger_games" => $row["allow_stranger_games"] === "1"
+];
+$obj["settings"] = $accSettings;
 
 // send notification methods
 $notificationMethods = json_decode($row['notificationMethods'], true);

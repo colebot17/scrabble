@@ -12,13 +12,17 @@ $conn = getConn();
 require "verifyPassword.php";
 verifyPassword($conn, $user, $pwd);
 
-$sql = "SELECT id, name FROM accounts WHERE name='$name'";
+$sql = "SELECT id, name, allow_stranger_games, friends FROM accounts WHERE name='$name'";
 $query = mysqli_query($conn, $sql);
 $row = mysqli_fetch_assoc($query);
-if ($row) {
-	echo '{"errorLevel":0,"message":"The user has been found.","value":{"id":"' . $row["id"] . '","name":"' . $row["name"] . '"}}';
+$friends = json_decode($row["friends"], true);
+if ($row && ($row["allow_stranger_games"] || in_array($user, $friends))) {
+	$res = [ "errorLevel" => 0, "message" => "The user has been found.",
+			 "value" => [ "id" => $row["id"], "name" => $row["name"] ] ];
+	echo json_encode($res);
 } else {
-	exit('{"errorLevel":1,"message":"The specified user could not be found."}');
+	$res = [ "errorLevel" => 1, "message" => "The specified user could not be found." ];
+	echo json_encode($res);
 }
 
 // close the connection

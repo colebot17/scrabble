@@ -31,39 +31,7 @@ function openGame(gameId) {
         // yes: load game
         loadGame(gameId, 'scrabbleLoader');
     } else {
-        // no: are there any saved accounts that can be checked?
-        if (localStorage.savedAccounts && JSON.parse(localStorage.savedAccounts).length > 0) {
-            // yes: do any of those accounts own the game? (server request)
-
-            const sGrid = document.getElementById('scrabbleGrid');
-            const oldSGridValue = sGrid.dataset.signedin;
-            sGrid.dataset.signedin = 'loading'; // keep showing the scrabble loader
-            
-            request('findGameOwner.php', {
-                accounts: localStorage.savedAccounts,
-                gameId: gameId
-            }).then(res => {
-                if (res.errorLevel > 0) {
-                    // no: show error message
-                    sGrid.dataset.signedin = oldSGridValue;
-                    gameFindError();
-                } else {
-                    // yes: sign in to that account => load game
-                    const acc = JSON.parse(localStorage.savedAccounts)[res.data];
-                    signIn(acc.name, acc.pwd).then(() => {
-                        loadGame(gameId, 'scrabbleLoader');
-                    });
-                }
-            }).catch(err => {
-                // network error (make the user think it never happened)
-                sGrid.dataset.signedin = oldSGridValue;
-                console.error(err);
-                gameFindError();
-            });
-        } else {
-            // no: show error message
-            gameFindError();
-        }
+        gameFindError();
     }
 }
 

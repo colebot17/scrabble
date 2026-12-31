@@ -126,7 +126,7 @@ function newGame(initialPlayers = []) {
 		document.getElementById('createGameModal').dataset.players = JSON.stringify(newGamePlayerList);
 
 		// set the language to the default
-		document.getElementById((account.defaultLang || 'english') + 'LangOption').checked = true;
+		document.getElementById(app.getSetting("default_language") + "LangOption").checked = true;
 
 		// assign the enter key on the player input field to add the player
 		const input = document.getElementById('createGamePlayerInput');
@@ -179,7 +179,7 @@ function createGame(players = getPropArray(JSON.parse(document.getElementById('c
 		return;
 	}
 
-	if (!lang) lang = account.defaultLang || 'english';
+	if (!lang) lang = app.getSetting("default_language");
 
 	// confirm before starting if a game with the same players exists already
 	let confirm = false;

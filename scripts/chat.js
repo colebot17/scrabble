@@ -305,7 +305,7 @@ function readChat() {
 			const g = account.games.find(a => a.id === game.id);
 			g.chatUnread = false;
 			g.lastUpdate = new Date();
-			updateGamesList();
+			app.updateGamesList();
 		}, 1000);
 	}).catch(() => {
 		textModal("Error", "There was an error marking the chat as read. Check your connection and try again.");

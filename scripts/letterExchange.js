@@ -176,7 +176,7 @@ function skipTurn() {
 					}
 					g.lastUpdate = new Date();
 
-					updateGamesList(); // show the changes
+					app.updateGamesList(); // show the changes
 				}
 
 				$('#letterExchangeModal').modalClose();

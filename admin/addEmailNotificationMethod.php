@@ -43,7 +43,7 @@
         "type" => 'email',
         "address" => $address,
         "enabled" => true,
-        "methodId" => uuid()
+        "mid" => uuid()
     );
     $methods[] = $newMethod;
 

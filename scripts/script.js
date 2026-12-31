@@ -104,7 +104,7 @@ async function loadGamesList() {
 
 	// display the new content
 	account.games = res.data;
-	updateGamesList();
+	app.updateGamesList();
 
 	// blink the games list
 	const gamesList = document.getElementById('activeGamesList');
@@ -227,7 +227,7 @@ function setGameName(gameId, gameName) {
 	// ^^ we aren't doing this because it causes the layout to shift when renaming a game from the list
 
 	// update the games list
-	updateGamesList();
+	app.updateGamesList();
 
 	// if the game is currently loaded
 	if (game?.id === gameId) {
@@ -624,11 +624,11 @@ function endGame() {
 						});
 						g.inactive = true;
 					}
-					updateGamesList();
+					app.updateGamesList();
 					return;
 				}
 
-				updateGamesList();
+				app.updateGamesList();
 
 				textModal("End Game", res.message);
 			}).catch(err => {
@@ -732,8 +732,10 @@ function gameInit() {
 }
 
 function updateGameInfo() {
+	if (typeof game.id !== "number") return;
+
 	// start with the language, if not english
-	let gameInfo = game.lang !== account.defaultLang ? /* html */ `
+	let gameInfo = game.lang !== app.getSetting("default_language") ? /* html */ `
 		<div class="gameLanguageBox bold">
 			${game.lang.toTitleCase()}
 		</div>
@@ -913,7 +915,7 @@ async function makeMove() {
 	p.points += newPoints;
 
 	g.lastUpdate = new Date();
-	updateGamesList(); // show the updated game in the games list
+	app.updateGamesList(); // show the updated game in the games list
 
 	// show a confirmation banner
 	const bannerMessage = 'You scored ' + newPoints + ' point' + (newPoints === 1 ? '' : 's') + '. It\'s <b>' + game.players[game.turn % game.players.length].name + '</b>\'s turn now!';
