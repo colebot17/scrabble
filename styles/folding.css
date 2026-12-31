@@ -23,7 +23,10 @@
         #scrabbleGrid[data-tab=home][data-signedin=true],
         #scrabbleGrid[data-tab=friends][data-signedin=true],
         #scrabbleGrid[data-tab=game], #scrabbleGrid[data-tab=chat] {
-            grid-template-columns: calc(env(viewport-segment-width 0 0) - 10px - 40px/2) 1fr calc(env(viewport-segment-width 1 0) - 10px - 40px/2);
+            --w0: env(viewport-segment-width 0 0);
+            --w1: env(viewport-segment-width 1 0);
+
+            grid-template-columns: calc(var(--w0) - 10px - 40px/2) 1fr calc(var(--w1) - 10px - 40px/2);
 
             #spacerCell {
                 display: unset;
@@ -33,6 +36,15 @@
 
             #gamesCell, #canvasCell {
                 grid-column: 3;
+            }
+
+            @container style(--w0 > --w1) {
+                #gamesCell, #canvasCell {
+                    grid-column: 1;
+                }
+                #friendsCell, #signInCell, #gameControlsCell, #chatCell {
+                    grid-column: 3;
+                }
             }
         }
 
