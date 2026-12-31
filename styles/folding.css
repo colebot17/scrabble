@@ -20,7 +20,9 @@
     }
 
     @media (orientation: landscape) and (horizontal-viewport-segments = 2) {
-        #scrabbleGrid[data-tab=home][data-signedin=true], #scrabbleGrid[data-tab=friends][data-signedin=true], #scrabbleGrid[data-tab=game] {
+        #scrabbleGrid[data-tab=home][data-signedin=true],
+        #scrabbleGrid[data-tab=friends][data-signedin=true],
+        #scrabbleGrid[data-tab=game], #scrabbleGrid[data-tab=chat] {
             grid-template-columns: calc(env(viewport-segment-width 0 0) - 10px - 40px/2) 1fr calc(env(viewport-segment-width 1 0) - 10px - 40px/2);
 
             #spacerCell {
@@ -32,6 +34,12 @@
             #gamesCell, #canvasCell {
                 grid-column: 3;
             }
+        }
+
+        #scrabbleGrid[data-tab=chat] #canvasCell {
+            display: unset;
+            grid-column: 3 / -1;
+            grid-row: 1 / -1;
         }
 
         #scrabbleGrid[data-tab=home][data-signedin=false] {
