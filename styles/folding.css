@@ -8,8 +8,8 @@
         
         @media (device-posture: folded) and (horizontal-viewport-segments >= 2) {
             margin-inline: 0;
-            left: calc(env(viewport-segment-left 0 0) + 1em + 3px);
-            width: calc(env(viewport-segment-width 0 0) - 20px - 1em - 3px);
+            left: calc(env(viewport-segment-left 0 0) + 15px);
+            width: calc(env(viewport-segment-width 0 0) - 20px - 20px);
         }
         @media (device-posture: folded) and (vertical-viewport-segments >= 2) {
             margin-top: 0;
@@ -56,6 +56,13 @@
 
         #scrabbleGrid[data-tab=home][data-signedin=false] {
             grid-template-columns: env(viewport-segment-width 0 0) 1fr max-content 2fr 0px;
+        }
+
+        @container style(env(viewport-segment-width 0 0) > env(viewport-segment-width 1 0)) {
+            #settings-dialog {
+                left: calc(env(viewport-segment-left 1 0) + 20px + 5px);
+                width: calc(env(viewport-segment-width 1 0) - 20px - 20px);
+            }
         }
     }
 
