@@ -101,7 +101,7 @@ export function getSetting(key) {
 export async function setSetting(key, value) {
     const oldValue = getSetting(key);
     try {
-        await SETTINGS[key].store(value);
+        await SETTINGS[key]?.store(value);
         applySetting(key, value);
     } catch (error) {
         console.error(key + " could not be set to " + value + ": " + error.message);
@@ -113,7 +113,7 @@ export async function setSetting(key, value) {
 // applies a setting without storing it
 function applySetting(key, value) {
     settingValues[key] = value;
-    SETTINGS[key].apply(value);
+    SETTINGS[key]?.apply(value);
     runBinds(key, value);
 }
 
