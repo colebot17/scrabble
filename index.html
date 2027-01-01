@@ -54,32 +54,29 @@
 		</div>
 
 		<div id="gameControlsCell" class="gridCell">
-			<div class="contentControls">
-				<button class="iconButton" id="backToGamesListButton" onclick="showTab('home')">
-					<span class="material-symbols-rounded">
-						home
-					</span>
-				</button>
-				<button class="iconButton" id="reloadGameButton" onclick="reloadGame()">
-					<span class="material-symbols-rounded">
-						refresh
-					</span>
-				</button>
-				<button class="iconButton" id="moveHistoryButton">
-					<span class="material-symbols-rounded">
-						history
-					</span>
-				</button>
-				<button class="iconButton hidden" id="fullscreenButton" onclick="toggleFullScreen()">
-					<span class="material-symbols-rounded" id="fullscreenIcon">
-						fullscreen
-					</span>
-				</button>
-				<button class="iconButton" id="showChatButton" onclick="showTab('chat')">
-					<span class="material-symbols-rounded">
-						chat
-					</span>
-				</button>
+			<div class="contentControlsContainer">
+				<div class="contentControls">
+					<button class="iconButton" id="backToGamesListButton" onclick="showTab('home')">
+						<span class="material-symbols-rounded">
+							home
+						</span>
+					</button>
+					<button class="iconButton" id="reloadGameButton" onclick="reloadGame()">
+						<span class="material-symbols-rounded">
+							refresh
+						</span>
+					</button>
+					<button class="iconButton" id="moveHistoryButton">
+						<span class="material-symbols-rounded">
+							history
+						</span>
+					</button>
+					<button class="iconButton" id="showChatButton" onclick="showTab('chat')">
+						<span class="material-symbols-rounded">
+							chat
+						</span>
+					</button>
+				</div>
 			</div>
 			<div class="gameInfoBox"></div>
 			<div id="gameControlButtons" class="gameControlButtons flex stretch">
@@ -152,7 +149,7 @@
 						<span class="material-symbols-rounded">show_chart</span>
 					</button>
 				</div>
-				<div id="historyContents" class="flex wrap noMargin stretch fullWidth scrollable"></div>
+				<div id="historyContents" class="flex wrap noMargin stretch scrollable"></div>
 			</div>
 			<div class="canvasPage flex col fullWidth fullHeight hidden" id="graphCanvasPage">
 				<div class="flex titleLine">
@@ -584,7 +581,6 @@
 	<script type="text/javascript" src="scripts/chat.js" defer></script>
 	<script type="text/javascript" src="scripts/friends.js" defer></script>
 	<script type="text/javascript" src="scripts/animate.js?v=2" defer></script>
-	<script type="text/javascript" src="scripts/fullscreen.js" defer></script>
 	<script type="text/javascript" src="scripts/info.js" defer></script>
 	<script type="text/javascript" src="scripts/checkForChanges.js?v=3" defer></script>
 	<script type="text/javascript" src="scripts/createGame.js" defer></script>

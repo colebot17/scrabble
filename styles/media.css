@@ -12,7 +12,6 @@
 	/* make the game canvas fill the whole cell */
 	#scrabbleGrid .gridCell#canvasCell {
 		padding: 0;
-		overflow: visible;
 	}
 	#scrabbleGrid .gridCell#canvasCell #gameBannerWrapper {
 		width: 100%;
